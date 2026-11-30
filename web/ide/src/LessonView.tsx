@@ -3,7 +3,7 @@ import Editor, { type OnMount } from '@monaco-editor/react';
 import { Badge, Button, Group, Loader, Stack, Text, useComputedColorScheme } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { Terminal, errorMessage, get, post, put, useJobStream, type Diagnostic, type Job, type Project, type ProjectState } from '@robotics/common';
-import { monaco } from './monacoSetup';
+import { monaco } from '@robotics/common/src/monacoSetup';
 
 type SaveState = 'saved' | 'dirty' | 'saving' | 'error';
 const SAVE_DEBOUNCE_MS = 700;

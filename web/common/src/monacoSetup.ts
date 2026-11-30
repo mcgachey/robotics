@@ -1,4 +1,4 @@
-// Monaco comes from the npm package and is bundled by Vite, so the IDE never loads it from a CDN.
+// Monaco comes from the npm package and is bundled by Vite, so the apps never load it from a CDN.
 // Only the editor core, the Java grammar and a few contributions are imported (not every language).
 import { loader } from '@monaco-editor/react';
 import * as monaco from 'monaco-editor/editor/editor.api';
