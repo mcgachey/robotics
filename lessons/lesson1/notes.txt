@@ -1,15 +1,41 @@
-Lesson 1: Draw
-===============
+Lesson 1:
+=========
 
 Step 1: Draw your ascii-art robot
-Step 2: Give it a name (create a variable)
-Step 3: Add the character's name underneath (string concatination)
-Step 4: Decide its vital statistics
+Step 2: Give it a name (create a variable).
+Step 3: Add the robot's name above the robot (string concatination)
+Step 4: Decide its vital statistics (str, dex, con, all integers)
+Step 5: Calculate HP, attack, defence (see below).
+Step 6: Add a level int variable. Start at level 1
+Step 7: Add in level to HP, attack, defence calculation (see below)
+Step 8: Level up. Increment level, and print the robot portrait and stat block again.
+Step 9: Recalculate for the new level. Introduce functions and reuse
+Step 10: Level up again. Print the new stat block after the first two.
+Step 11: Choose shield, weapon, flight options for Level 3
+Step 12: Add shield, weapon, flight to attack and defence calculations. Introduce if statements.
 
-Stat block:
-Variables to set:
-- Level (start at 1)
-- Health (level * constitution * 10)
-- Attack (level * strength * 10)
-- Defence (level * dexterity * 10)
-- Attributes (canFly, hasWheels, hasShield, hasWeapon)
+Calculations - Step 5
+=====================
+Your robot has three basic statistics: Strength (Str), Dexterity (Dex), and Constitution (Con). These describe what your robot is good at. We can use these numbers to calculate how well your robot would perform in battle.
+
+Hit Points (HP) measure how much damage your robot can take before it stops working. A robot with a higher constitution is tougher and can survive more damage. Calculate your robot's hit points by multiplying its constitution by 15.
+
+Attack measures how powerful your robot's attacks are. A stronger robot can hit harder and deal more damage. Calculate your robot's attack by multiplying its strength by 10.
+
+Defense measures how good your robot is at protecting itself from attacks. A robot with higher dexterity can move quickly and dodge incoming attacks. Calculate your robot's defense by multiplying its dexterity by 10.
+
+Calculations - Step 7
+=====================
+As your robot levels up, it becomes more powerful. To represent this, we need to change our battle statistics calculations to include the robot's level.
+
+Hit Points (HP): Multiply constitution by 15, then multiply by level.
+
+Attack: Multiply strength by 10, then multiply by level.
+
+Defense: Multiply dexterity by 10, then multiply by level.
+
+Calculations - Step 8
+=====================
+Attack: Start with your robot's strength. If it has a weapon, add 10. If it can fly, add 5. Then multiply the result by its level and by 10.
+
+Defense: Start with your robot's dexterity. If it has a shield, add 10. Then multiply the result by its level and by 10. Finally, if it can fly, double the result.
