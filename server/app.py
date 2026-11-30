@@ -17,6 +17,7 @@ from .export import backup_zip, lesson_zip
 from .hardware import Hardware, HardwareError
 from .jobs import JobBusy, JobManager, ServerBusy, load_job_dict
 from .lessons import Lessons
+from .notes import Notes, NotesConflict, NotesError
 from .projects import ProjectError, Projects
 from .storage import valid_id
 
@@ -40,11 +41,13 @@ def create_app(overrides: dict | None = None) -> Flask:
 
     lessons = Lessons(cfg.lessons_dir, cfg.data_dir)
     accounts = Accounts(cfg.data_dir, cfg.password_hash_method)
+    notes = Notes(cfg.data_dir)
     projects = Projects(cfg.data_dir, lessons, cfg.max_source_kb)
     service = BuildService(cfg, lessons)
     jobs = JobManager(cfg, service)
     hardware = Hardware(cfg, projects, lessons, accounts, jobs, service)
     app.robotics = SimpleNamespace(cfg=cfg, lessons=lessons, accounts=accounts, projects=projects,
+                                   notes=notes,
                                    service=service, jobs=jobs, hardware=hardware)
 
     # --- helpers ---------------------------------------------------------
@@ -155,6 +158,33 @@ def create_app(overrides: dict | None = None) -> Flask:
     @require("student")
     def list_lessons():
         return jsonify(lessons.list_enabled())
+
+    # --- instructor notes (students read, instructors read and write) -------------
+    @app.get("/api/me/notes/<lid>")
+    @require("student")
+    def student_notes(lid):
+        lesson_or_404(lid)
+        return jsonify(notes.read(lid))
+
+    @app.get("/api/instructor/notes/<lid>")
+    @require("instructor")
+    def instructor_notes(lid):
+        if not lessons.meta(lid):
+            return err("No such lesson.", 404)
+        return jsonify(notes.read(lid))
+
+    @app.put("/api/instructor/notes/<lid>")
+    @require("instructor")
+    def save_notes(lid):
+        if not lessons.meta(lid):
+            return err("No such lesson.", 404)
+        d = body()
+        try:
+            return jsonify(notes.save(lid, d.get("text"), d.get("baseVersion")))
+        except NotesError as e:
+            return err(str(e), 400)
+        except NotesConflict:
+            return err("These notes were changed somewhere else, so yours were not saved.", 409)
 
     # --- student: projects ------------------------------------------------
     def project_view(sid: str, lid: str) -> dict:
