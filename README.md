@@ -50,3 +50,14 @@ and `rotate_head` commands; bump `deps/astromech.env` to a commit that has them 
 
 `sudo bin/init_rp.sh [branch]` once, then `sudo bin/update_rp.sh [branch]` to update.
 See `docs/plans/phase_0/build_server.md`.
+
+## Backing up student code
+
+```bash
+bin/backup.sh <directory>                                    # on the Pi
+ROBOTICS_URL=http://<pi-address>:8080 bin/backup.sh <directory>   # from another computer
+```
+
+Prompts for the instructor login and writes `<directory>/YYYY-MM-DD_HH_MM.zip`, the same zip as **Download all** on
+the instructor's Lessons tab: `<lesson>/<username>/revisions/<n>/` and `<lesson>/<username>/current/`.
+It holds source code only, not accounts, build output or the submit queue, so it cannot restore a server.

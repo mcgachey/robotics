@@ -7,11 +7,13 @@ from functools import wraps
 from types import SimpleNamespace
 
 import click
-from flask import Flask, Response, abort, g, jsonify, make_response, redirect, request, send_from_directory, session
+from flask import (Flask, Response, abort, g, jsonify, make_response, redirect, request, send_file,
+                   send_from_directory, session)
 
 from .accounts import AccountError, Accounts
 from .builder import BuildService
 from .config import load_config
+from .export import export_zip
 from .hardware import Hardware, HardwareError
 from .jobs import JobBusy, JobManager, ServerBusy, load_job_dict
 from .lessons import Lessons
@@ -329,6 +331,23 @@ def create_app(overrides: dict | None = None) -> Flask:
         except KeyError:
             return err("No such lesson.", 404)
         return jsonify(next(m for m in lessons.list_with_state() if m["id"] == lid))
+
+    # --- instructor: downloads of student source ---------------------------------
+    def zip_response(name: str, lid: str | None = None):
+        return send_file(export_zip(accounts, lessons, projects, lid), mimetype="application/zip",
+                         as_attachment=True, download_name=f"{name}.zip")
+
+    @app.get("/api/instructor/lessons/<lid>/download")
+    @require("instructor")
+    def download_lesson(lid):
+        if not lessons.meta(lid):
+            return err("No such lesson.", 404)
+        return zip_response(lid, lid)
+
+    @app.get("/api/instructor/download")
+    @require("instructor")
+    def download_all():
+        return zip_response("all-lessons")
 
     # --- instructor: review, queue, verify --------------------------------------
     def job_summary(ref):
