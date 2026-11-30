@@ -6,6 +6,7 @@ Student source is <lessonId>/<username>/revisions/<n>/<Class>.java and <lessonId
 Lesson zip: that tree. Full backup, all inside one YYYY-MM-DD_HH_MM/ directory:
     README.txt                  what is here and how to restore it
     submissions/<that tree>     for people to read; not used by a restore
+    notes/<lessonId>.txt        the instructor notes, for reading; not used by a restore
     restore/data/               the server's data directory (all but caches and temp files)
     restore/controller/         the board controller's registered boards and firmware (not its logs)
     restore/droids.yml          the droid list
@@ -23,6 +24,7 @@ from typing import IO
 from .accounts import Accounts
 from .config import Config
 from .lessons import Lessons
+from .notes import NOTES_DIR
 from .projects import Projects
 from .storage import read_json
 
@@ -36,6 +38,7 @@ KEEP THIS PRIVATE: it holds student work, names and password hashes.
 Paths here are inside the {root}/ directory.
 
 submissions/<lesson>/<username>/   each student's revisions and current code, for reading
+notes/<lesson>.txt                 the instructor notes, for reading
 restore/                           what a server needs; not meant to be edited
 
 To restore onto a Raspberry Pi
@@ -152,5 +155,8 @@ def backup_zip(cfg: Config, accounts: Accounts, lessons: Lessons, projects: Proj
         if cfg.droids_config.is_file():
             _add(zf, cfg.droids_config, f"{root}/restore/droids.yml")
         _add_source(zf, accounts, projects, ids, f"{root}/submissions/")
+        notes = cfg.data_dir / NOTES_DIR
+        if not notes.is_symlink():  # as in _add_tree
+            _add_tree(zf, notes, f"{root}/notes")
     out.seek(0)
     return out

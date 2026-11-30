@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { AppShell, Button, Center, Container, Group, Loader, Tabs, Text, Title } from '@mantine/core';
 import { ColorSchemeToggle, LoginForm, get, post, type Me } from '@robotics/common';
 import { LessonsTab } from './LessonsTab';
+import { NotesTab, discardNoteDrafts } from './NotesTab';
 import { QueueTab } from './QueueTab';
 import { RunTab } from './RunTab';
 import { StudentsTab } from './StudentsTab';
@@ -17,6 +18,7 @@ export function App() {
 
   const logout = async () => {
     await post('/api/logout').catch(() => {});
+    discardNoteDrafts();
     setMe(null);
   };
   return (
@@ -39,11 +41,13 @@ export function App() {
               <Tabs.Tab value="students">Students</Tabs.Tab>
               <Tabs.Tab value="lessons">Lessons</Tabs.Tab>
               <Tabs.Tab value="run">Run</Tabs.Tab>
+              <Tabs.Tab value="notes">Instructor Notes</Tabs.Tab>
             </Tabs.List>
             <Tabs.Panel value="queue"><QueueTab /></Tabs.Panel>
             <Tabs.Panel value="students"><StudentsTab /></Tabs.Panel>
             <Tabs.Panel value="lessons"><LessonsTab /></Tabs.Panel>
             <Tabs.Panel value="run"><RunTab /></Tabs.Panel>
+            <Tabs.Panel value="notes"><NotesTab /></Tabs.Panel>
           </Tabs>
         </Container>
       </AppShell.Main>

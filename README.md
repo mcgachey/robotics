@@ -46,6 +46,14 @@ to the droid afterwards. Output streams to the tab like a build's. Any successfu
 the instructor's) can be deployed. This needs the droid firmware and controller from astromech_server with the `motor`
 and `rotate_head` commands; bump `deps/astromech.env` to a commit that has them and reflash the boards.
 
+## Instructor notes
+
+Each lesson has a plain-text note, edited on the instructor page's **Instructor Notes** tab and shown read-only on the
+student IDE's tab of the same name (enabled lessons only). The notes live on the server, in
+`<data dir>/notes/<lessonId>.txt`, not in the repo (`lessons/<id>/notes.txt` is unrelated). Both pages poll every 5 s
+while the notes are on screen. Students see a save by themselves; an instructor is offered an **Update** button, and a
+save over a newer version is refused.
+
 ## On the Pi
 
 `sudo bin/init_rp.sh [branch]` once, then `sudo bin/update_rp.sh [branch]` to update.
@@ -65,4 +73,5 @@ No instructor login is needed: access is by SSH and `sudo` (over SSH the user ne
 Inside that directory:
 
 - `submissions/<lesson>/<username>/`: `revisions/<n>/` and `current/` source, for reading.
+- `notes/<lesson>.txt`: the instructor notes, for reading.
 - `restore/`: accounts, projects, builds, queue, lesson and droid state. `README.txt` in the zip has the restore steps.
