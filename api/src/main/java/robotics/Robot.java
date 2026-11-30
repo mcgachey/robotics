@@ -9,9 +9,6 @@ package robotics;
  * saying "this robot can't do that").
  */
 public interface Robot {
-    /** Writes a message so you can read it. Use this for your "Hello, world!" program. */
-    void log(String message);
-
     /**
      * Gives you the left wheel motor. On a StarterBot this is the motor named "left_drive".
      *

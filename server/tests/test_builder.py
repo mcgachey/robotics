@@ -60,7 +60,7 @@ def test_failing_test_is_readable(run, lesson):
 
 
 def test_student_stdout_is_captured_as_program_output(run, lesson):
-    j = run(GOOD.replace('robot.log("Hello, world!");', 'robot.log("Hello, world!"); System.out.println("from student");'))
+    j = run(GOOD.replace('println("Hello, world!");', 'println("Hello, world!"); System.out.println("from student");'))
     assert j.status == "passed" and "from student" in j.program_output
 
 
@@ -102,7 +102,7 @@ def test_cancel_kills_the_tree(app, lesson, tmp_path):
 
 
 def test_robot_log_messages_are_captured_separately_from_stdout(run, lesson):
-    j = run(GOOD.replace('robot.log("Hello, world!");', 'robot.log("Hello, world!"); System.out.println("from student");'))
+    j = run(GOOD.replace('println("Hello, world!");', 'println("Hello, world!"); System.out.println("from student");'))
     assert j.robot_log == "Hello, world!\n"
     assert "Hello, world!" not in j.program_output
 

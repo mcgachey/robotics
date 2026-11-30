@@ -1,7 +1,7 @@
 {
   "id": "lesson1",
-  "title": "Lesson 1: Beep",
-  "className": "Beep",
+  "title": "Lesson 1: Draw",
+  "className": "Draw",
   "targetPhase": 1,
   "apiVersion": 0
 }

@@ -7,8 +7,9 @@ package robotics;
  *
  * Usage: java -cp student.jar:robotics-api.jar robotics.DeployRunner ClassName boardId controllerUrl
  *
- * Output (robot.log and link problems) goes to stdout. Exit code 0 when run() returns normally, 1 when
- * it throws, 2 for bad usage. Either way the motors are stopped before the JVM exits.
+ * Output (the program's println messages and link problems) goes to stdout. Exit code 0 when run()
+ * returns normally, 1 when it throws, 2 for bad usage. Either way the motors are stopped before the
+ * JVM exits.
  */
 public final class DeployRunner {
     private DeployRunner() {}
@@ -36,8 +37,10 @@ public final class DeployRunner {
                 DroidRobot.DEFAULT_RAMP_MS);
         try {
             ProgramRunner.run(program, robot);
+            for (String message : program.output()) out.accept(message);
             return 0;
         } catch (Throwable t) {
+            for (String message : program.output()) out.accept(message);
             out.accept("Your program stopped with an error: " + t);
             StackTraceElement[] st = t.getStackTrace();
             for (int i = 0; i < st.length && i < 8; i++) out.accept("    at " + st[i]);

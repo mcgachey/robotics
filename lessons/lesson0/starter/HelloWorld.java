@@ -1,8 +1,8 @@
 import robotics.*;
 
-public class HelloWorld implements Program {
+public class HelloWorld extends Program {
     @Override
-    public void run(Robot robot) {
-        // TODO: log "Hello, world!"
+    public void run() {
+        // TODO: println "Hello, world!"
     }
 }

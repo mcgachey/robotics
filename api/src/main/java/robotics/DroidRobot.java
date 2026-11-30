@@ -82,7 +82,8 @@ public class DroidRobot implements Robot, Closeable {
         Runtime.getRuntime().addShutdownHook(shutdownHook);
     }
 
-    @Override public void log(String message) { logger.accept(message); }
+    /** Sends a diagnostic message (link failures, etc.) to this robot's logger. */
+    private void log(String message) { logger.accept(message); }
 
     @Override public DriveMotor leftDrive() { return left; }
 

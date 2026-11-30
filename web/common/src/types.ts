@@ -41,7 +41,7 @@ export interface Job {
   tests: TestResult[];
   output?: string;
   programOutput?: string;
-  /** Messages the program passed to robot.log(...), one per line. */
+  /** Messages the program passed to println(...), one per line. */
   robotLog?: string;
 }
 
