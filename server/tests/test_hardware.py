@@ -1,4 +1,4 @@
-"""Hardware tab: droids from the board controller, Deploy/Stop, assignments. The controller is a fake HTTP server."""
+"""Run tab: droids from the board controller, Deploy/Stop, assignments. The controller is a fake HTTP server."""
 import json
 import threading
 import time

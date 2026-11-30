@@ -2,7 +2,7 @@ package robotics;
 
 /**
  * Runs a student's {@link Program} on a real droid through the Pi's board controller. The classroom
- * server starts this in its own JVM for the Hardware tab's Deploy button, and stops the droid again
+ * server starts this in its own JVM for the Run tab's Deploy button, and stops the droid again
  * if the JVM is killed.
  *
  * Usage: java -cp student.jar:robotics-api.jar robotics.DeployRunner ClassName boardId controllerUrl

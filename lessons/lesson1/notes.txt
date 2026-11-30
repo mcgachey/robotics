@@ -1,12 +1,15 @@
 Lesson 1: Draw
 ===============
 
-Concepts covered:
-- Calling the same method multiple times (multiple println(...) calls) to build up a
-  multi-line result
-- Order matters: lines are printed top to bottom, in the order you write the calls
-- Escape sequences in string literals (e.g. \\ and \" ) for characters that need special handling
-- Lining up characters by eye to compose a picture out of text
-- Planning: sketching the picture on paper/grid first, then translating each row into a
-  println(...) call
-- Reinforces Lesson 0's program structure and output, now composed into something larger
+Step 1: Draw your ascii-art robot
+Step 2: Give it a name (create a variable)
+Step 3: Add the character's name underneath (string concatination)
+Step 4: Decide its vital statistics
+
+Stat block:
+Variables to set:
+- Level (start at 1)
+- Health (level * constitution * 10)
+- Attack (level * strength * 10)
+- Defence (level * dexterity * 10)
+- Attributes (canFly, hasWheels, hasShield, hasWeapon)
