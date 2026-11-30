@@ -1,9 +1,17 @@
 import io
+import re
 import zipfile
 
 from server.app import create_app
 
 from server.tests.conftest import Api, GOOD, STARTER
+
+
+def unrooted(names):
+    """Names of a full backup without its timestamp directory (which everything must be under)."""
+    roots = {n.split("/", 1)[0] for n in names}
+    assert len(roots) == 1 and re.fullmatch(r"\d{4}-\d\d-\d\d_\d\d_\d\d", min(roots)), roots
+    return {n.split("/", 1)[1]: n for n in names}
 
 
 def files(client, path):
@@ -21,7 +29,9 @@ def test_lesson_zip_has_revisions_and_current_by_username(app, instructor, ada):
     want = {"lesson0/ada/revisions/1/HelloWorld.java": STARTER, "lesson0/ada/current/HelloWorld.java": GOOD}
     assert files(instructor, "/api/instructor/lessons/lesson0/download") == want
     full = files(instructor, "/api/instructor/download")
-    assert {n[len("submissions/"):]: v for n, v in full.items() if n.startswith("submissions/")} == want
+    inner = unrooted(full)
+    assert {n[len("submissions/"):]: full[full_name] for n, full_name in inner.items()
+            if n.startswith("submissions/")} == want
 
 
 def test_disabled_lessons_and_students_are_still_included(app, instructor, ada):
@@ -29,7 +39,7 @@ def test_disabled_lessons_and_students_are_still_included(app, instructor, ada):
     sid = ada.get("/api/me")["id"]
     instructor.patch(f"/api/instructor/students/{sid}", {"enabled": False})
     instructor.patch("/api/instructor/lessons/lesson0", {"enabled": False})
-    names = [n for n in files(instructor, "/api/instructor/download") if n.startswith("submissions/")]
+    names = [n for n in unrooted(files(instructor, "/api/instructor/download")) if n.startswith("submissions/")]
     assert names == ["submissions/lesson0/ada/current/HelloWorld.java"]
 
 
@@ -61,12 +71,13 @@ def test_backup_restores_into_an_empty_server(app, env, instructor, ada, tmp_pat
 
     r = instructor.call("GET", "/api/instructor/download", status=200)
     with zipfile.ZipFile(io.BytesIO(r.data)) as z:
-        names = set(z.namelist())
+        names = set(unrooted(z.namelist()))
         z.extractall(tmp_path / "out")
+    [root] = (tmp_path / "out").iterdir()
     assert {"README.txt", "restore/controller/boards.json", "restore/data/builds/1-abc/artifact.jar"} <= names
     assert not any("cache" in n or ".secret_key" in n or n.endswith("link") for n in names)
 
-    new = create_app({**env, "ROBOTICS_DATA_DIR": str(tmp_path / "out" / "restore" / "data")})
+    new = create_app({**env, "ROBOTICS_DATA_DIR": str(root / "restore" / "data")})
     Api(new).login("teach", "secret1")
     again = Api(new)
     again.login("ada", "pw1234")

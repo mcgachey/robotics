@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# On the server, as root: write the full backup zip to stdout. bin/backup.sh calls this (locally or over SSH).
+# On the server, as root: write the full backup zip to stdout (argument: its root directory name).
+# bin/backup.sh calls this (locally or over SSH).
 set -euo pipefail
 PREFIX=${PREFIX:-/opt/robotics}
 ETC=${ETC:-/etc/robotics}
@@ -8,4 +9,4 @@ ETC=${ETC:-/etc/robotics}
 set -a; . "$ETC/server.env"; set +a
 cd "$PREFIX/app"
 # Read the data as the server's own user, not as root.
-exec runuser -u robotics -- "$PREFIX/venv/bin/python" -B -m server.backupcli
+exec runuser -u robotics -- "$PREFIX/venv/bin/python" -B -m server.backupcli "$@"

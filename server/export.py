@@ -3,7 +3,7 @@
 Student source is <lessonId>/<username>/revisions/<n>/<Class>.java and <lessonId>/<username>/current/<Class>.java
 (`current` is the auto-saved working copy, whether or not it was ever built or submitted).
 
-Lesson zip: that tree. Full backup:
+Lesson zip: that tree. Full backup, all inside one YYYY-MM-DD_HH_MM/ directory:
     README.txt                  what is here and how to restore it
     submissions/<that tree>     for people to read; not used by a restore
     restore/data/               the server's data directory (all but caches and temp files)
@@ -26,11 +26,14 @@ from .lessons import Lessons
 from .projects import Projects
 from .storage import read_json
 
+STAMP_FORMAT = "%Y-%m-%d_%H_%M"  # names the backup's root directory; bin/backup.sh uses the same
 SPOOL_BYTES = 8 * 1024 * 1024  # larger zips go to a temp file instead of memory
 
 README = """Robotics server backup, {created}
 
 KEEP THIS PRIVATE: it holds student work, names and password hashes.
+
+Paths here are inside the {root}/ directory.
 
 submissions/<lesson>/<username>/   each student's revisions and current code, for reading
 restore/                           what a server needs; not meant to be edited
@@ -44,14 +47,15 @@ To restore onto a Raspberry Pi
    ZIP=backup.zip
    TMP=$(mktemp -d)
    python3 -m zipfile -e "$ZIP" "$TMP"
+   SRC="$TMP/{root}"
    sudo systemctl stop robotics robotics-controller
    sudo mv /var/lib/robotics/data /var/lib/robotics/data.before-restore
-   sudo cp -r "$TMP/restore/data" /var/lib/robotics/data
+   sudo cp -r "$SRC/restore/data" /var/lib/robotics/data
    sudo chmod 750 /var/lib/robotics/data
    sudo mkdir -p /var/lib/robotics/controller/firmware
-   [ ! -d "$TMP/restore/controller" ] || sudo cp -r "$TMP/restore/controller/." /var/lib/robotics/controller/
+   [ ! -d "$SRC/restore/controller" ] || sudo cp -r "$SRC/restore/controller/." /var/lib/robotics/controller/
    [ ! -f /var/lib/robotics/controller/boards.json ] || sudo chmod 600 /var/lib/robotics/controller/boards.json
-   [ ! -f "$TMP/restore/droids.yml" ] || sudo install -m 644 "$TMP/restore/droids.yml" /etc/robotics/droids.yml
+   [ ! -f "$SRC/restore/droids.yml" ] || sudo install -m 644 "$SRC/restore/droids.yml" /etc/robotics/droids.yml
    sudo chown -R robotics:robotics /var/lib/robotics/data /var/lib/robotics/controller
    sudo systemctl start robotics robotics-controller
    rm -rf "$TMP"
@@ -105,7 +109,7 @@ def _add_tree(zf: zipfile.ZipFile, root: Path, prefix: str) -> None:
                 pass  # removed by a running job since it was listed
 
 
-def _add_data(zf: zipfile.ZipFile, data_dir: Path) -> None:
+def _add_data(zf: zipfile.ZipFile, data_dir: Path, prefix: str) -> None:
     # The server stays up while this runs. Copy things before what they point to (queue -> projects ->
     # builds), so everything referred to in the backup is also in it.
     first, last = ["queue"], ["workspaces", "builds"]
@@ -116,10 +120,10 @@ def _add_data(zf: zipfile.ZipFile, data_dir: Path) -> None:
         if path.is_symlink():
             continue
         if path.is_dir():
-            zf.writestr(f"restore/data/{name}/", b"")
-            _add_tree(zf, path, f"restore/data/{name}")
+            zf.writestr(f"{prefix}/{name}/", b"")
+            _add_tree(zf, path, f"{prefix}/{name}")
         elif path.is_file() and not name.endswith(".tmp"):
-            _add(zf, path, f"restore/data/{name}")
+            _add(zf, path, f"{prefix}/{name}")
 
 
 def lesson_zip(accounts: Accounts, projects: Projects, lesson_id: str) -> IO[bytes]:
@@ -131,20 +135,22 @@ def lesson_zip(accounts: Accounts, projects: Projects, lesson_id: str) -> IO[byt
     return out
 
 
-def backup_zip(cfg: Config, accounts: Accounts, lessons: Lessons, projects: Projects) -> IO[bytes]:
-    """The full backup. Returns an open file positioned at the start."""
+def backup_zip(cfg: Config, accounts: Accounts, lessons: Lessons, projects: Projects,
+               root: str | None = None) -> IO[bytes]:
+    """The full backup, under the directory `root` (default: the time now). Returns an open file at the start."""
+    root = root or time.strftime(STAMP_FORMAT)
     # Include lessons with student work that are no longer defined.
     ids = sorted({m["id"] for m in lessons.list()} | {p.parent.name for p in projects.workspaces.glob("*/*/project.json")})
     out = tempfile.SpooledTemporaryFile(max_size=SPOOL_BYTES)
     with zipfile.ZipFile(out, "w") as zf:
-        zf.writestr("README.txt", README.format(created=time.strftime("%Y-%m-%d %H:%M %Z")))
-        _add_data(zf, cfg.data_dir)
+        zf.writestr(f"{root}/README.txt", README.format(created=time.strftime("%Y-%m-%d %H:%M %Z"), root=root))
+        _add_data(zf, cfg.data_dir, f"{root}/restore/data")
         boards = cfg.controller_data_dir / "boards.json"
         if boards.is_file():
-            _add(zf, boards, "restore/controller/boards.json")
-        _add_tree(zf, cfg.controller_data_dir / "firmware", "restore/controller/firmware")
+            _add(zf, boards, f"{root}/restore/controller/boards.json")
+        _add_tree(zf, cfg.controller_data_dir / "firmware", f"{root}/restore/controller/firmware")
         if cfg.droids_config.is_file():
-            _add(zf, cfg.droids_config, "restore/droids.yml")
-        _add_source(zf, accounts, projects, ids, "submissions/")
+            _add(zf, cfg.droids_config, f"{root}/restore/droids.yml")
+        _add_source(zf, accounts, projects, ids, f"{root}/submissions/")
     out.seek(0)
     return out
