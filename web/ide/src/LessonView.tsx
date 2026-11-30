@@ -4,9 +4,14 @@ import { Badge, Button, Group, Loader, Stack, Text, useComputedColorScheme } fro
 import { notifications } from '@mantine/notifications';
 import { Terminal, errorMessage, get, post, put, useJobStream, type Diagnostic, type Job, type Project, type ProjectState } from '@robotics/common';
 import { monaco } from '@robotics/common/src/monacoSetup';
+import { ResizeHandle } from './ResizeHandle';
 
 type SaveState = 'saved' | 'dirty' | 'saving' | 'error';
 const SAVE_DEBOUNCE_MS = 700;
+const OUTPUT_HEIGHT_KEY = 'robotics.ide.outputHeight';
+const OUTPUT_HEIGHT_DEFAULT = 220;
+const OUTPUT_HEIGHT_MIN = 40;
+const EDITOR_HEIGHT_MIN = 100;
 
 export function LessonView({ lessonId }: { lessonId: string }) {
   const scheme = useComputedColorScheme('light');
@@ -17,6 +22,11 @@ export function LessonView({ lessonId }: { lessonId: string }) {
   const [saveState, setSaveState] = useState<SaveState>('saved');
   const [canSubmit, setCanSubmit] = useState(false);
   const [loadError, setLoadError] = useState('');
+  // Kept in the browser so the split survives lesson switches and reloads.
+  const [outputHeight, setOutputHeight] = useState(
+    () => Number(localStorage.getItem(OUTPUT_HEIGHT_KEY)) || OUTPUT_HEIGHT_DEFAULT,
+  );
+  const editorPaneRef = useRef<HTMLDivElement>(null);
 
   const editorRef = useRef<Parameters<OnMount>[0] | null>(null);
   const textRef = useRef('');
@@ -148,6 +158,11 @@ export function LessonView({ lessonId }: { lessonId: string }) {
     ed.focus();
   };
 
+  const resizeOutput = (height: number) => {
+    setOutputHeight(height);
+    localStorage.setItem(OUTPUT_HEIGHT_KEY, String(height));
+  };
+
   if (loadError) return <Text c="red" p="md">{loadError}</Text>;
   if (initial === null || !project) return <Loader m="md" />;
 
@@ -173,7 +188,7 @@ export function LessonView({ lessonId }: { lessonId: string }) {
           </Text>
         </Group>
       </Group>
-      <div style={{ flex: 1, minHeight: 0, borderTop: '1px solid var(--mantine-color-default-border)' }}>
+      <div ref={editorPaneRef} style={{ flex: 1, minHeight: EDITOR_HEIGHT_MIN, borderTop: '1px solid var(--mantine-color-default-border)' }}>
         <Editor
           height="100%"
           language="java"
@@ -186,8 +201,14 @@ export function LessonView({ lessonId }: { lessonId: string }) {
           options={{ minimap: { enabled: false }, fontSize: 15, scrollBeyondLastLine: false, automaticLayout: true, tabSize: 4 }}
         />
       </div>
-      <div style={{ padding: 8 }}>
-        <Terminal split job={stream.job} running={running} live={stream.live} onGoto={goto} />
+      <ResizeHandle
+        height={outputHeight}
+        min={OUTPUT_HEIGHT_MIN}
+        spare={() => (editorPaneRef.current?.clientHeight ?? EDITOR_HEIGHT_MIN) - EDITOR_HEIGHT_MIN}
+        onResize={resizeOutput}
+      />
+      <div style={{ padding: '0 8px 8px' }}>
+        <Terminal split height={outputHeight} job={stream.job} running={running} live={stream.live} onGoto={goto} />
       </div>
     </Stack>
   );
