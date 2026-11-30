@@ -28,7 +28,7 @@ build/robotics-harness.jar: $(HARNESS_SRC) build/robotics-api.jar
 test: build
 	rm -rf build/test-classes && mkdir -p build/test-classes
 	$(JAVAC) $(JFLAGS) -cp "build/robotics-api.jar:$(JUNIT)" -d build/test-classes $(wildcard src/test/java/robotics/*.java)
-	$(JAVA) -cp "build/test-classes:build/robotics-api.jar:$(JUNIT)" org.junit.runner.JUnitCore robotics.MockRobotTest robotics.DroidRobotTest robotics.ControllerDroidLinkTest
+	$(JAVA) -cp "build/test-classes:build/robotics-api.jar:$(JUNIT)" org.junit.runner.JUnitCore robotics.MockRobotTest robotics.ProgramTest robotics.DroidRobotTest robotics.ControllerDroidLinkTest
 
 # Javadoc for the student-facing interfaces, served by the IDE's Documentation tab.
 DOCS_OUT := ../web/ide/public/javadoc
@@ -38,7 +38,7 @@ docs:
 	$(JAVADOC) -quiet -Xdoclint:all,-missing -notimestamp --no-platform-links -noindex -nohelp -notree -nodeprecated \
 	    -encoding UTF-8 -docencoding UTF-8 -charset UTF-8 --release 8 \
 	    -windowtitle "Robot documentation" -doctitle "Robot documentation" \
-	    -d $(DOCS_OUT) src/main/java/robotics/Robot.java src/main/java/robotics/DriveMotor.java
+	    -d $(DOCS_OUT) src/main/java/robotics/Program.java src/main/java/robotics/Robot.java src/main/java/robotics/DriveMotor.java
 
 clean:
 	rm -rf build $(DOCS_OUT)

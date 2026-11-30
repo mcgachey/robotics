@@ -26,11 +26,6 @@ public class StarterBotRobot implements Robot {
         this.rightDrive = new FtcDriveMotor(hardwareMap.get(DcMotor.class, "right_drive"));
     }
 
-    @Override public void log(String message) {
-        telemetry.addLine(message);
-        telemetry.update();
-    }
-
     @Override public DriveMotor leftDrive() { return leftDrive; }
 
     @Override public DriveMotor rightDrive() { return rightDrive; }

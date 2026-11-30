@@ -10,11 +10,11 @@ REPO = Path(__file__).resolve().parents[2]
 LESSON0 = REPO / "lessons" / "lesson0"
 STARTER = (LESSON0 / "starter" / "HelloWorld.java").read_text()
 TESTS = (LESSON0 / "tests" / "HelloWorldTest.java").read_text()
-GOOD = STARTER.replace('// TODO: log "Hello, world!"', 'robot.log("Hello, world!");')
-SYNTAX_ERROR = GOOD.replace('robot.log("Hello, world!");', 'robot.log("Hello, world!")')
-INFINITE = STARTER.replace('// TODO: log "Hello, world!"', 'while (true) { }')
-FLOOD = STARTER.replace('// TODO: log "Hello, world!"', 'while (true) { System.out.println("spam spam spam spam"); }')
-EXIT = STARTER.replace('// TODO: log "Hello, world!"', 'System.exit(3);')
+GOOD = STARTER.replace('// TODO: println "Hello, world!"', 'println("Hello, world!");')
+SYNTAX_ERROR = GOOD.replace('println("Hello, world!");', 'println("Hello, world!")')
+INFINITE = STARTER.replace('// TODO: println "Hello, world!"', 'while (true) { }')
+FLOOD = STARTER.replace('// TODO: println "Hello, world!"', 'while (true) { System.out.println("spam spam spam spam"); }')
+EXIT = STARTER.replace('// TODO: println "Hello, world!"', 'System.exit(3);')
 
 
 @pytest.fixture

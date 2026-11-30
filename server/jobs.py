@@ -49,7 +49,7 @@ class Job:
         self.finished_at: str | None = None
         self.output = ""
         self.program_output = ""
-        self.robot_log = ""         # what the program passed to robot.log(...), one message per line
+        self.robot_log = ""         # what the program passed to println(...), one message per line
         self.board_id = ""          # deploy jobs: the droid board the program runs on
         self.cancel = threading.Event()
         self.events: list[dict] = []

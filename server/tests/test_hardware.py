@@ -12,13 +12,20 @@ from server.tests.test_api import job, save
 
 DROID = "f481850ee93c"
 
-DRIVE = STARTER.replace("// TODO: log \"Hello, world!\"", """
+DRIVE = STARTER.replace(
+    """    @Override
+    public void run() {
+        // TODO: println "Hello, world!"
+    }""",
+    """    @Override
+    public void run(Robot robot) throws Exception {
         robot.rightDrive().setDirection(DriveMotor.Direction.REVERSE);
         robot.leftDrive().setPower(0.5);
         robot.rightDrive().setPower(0.5);
         robot.beep(0);
-        robot.log("driving");
-        Thread.sleep(%d);""").replace("public void run(Robot robot) {", "public void run(Robot robot) throws Exception {")
+        println("driving");
+        Thread.sleep(%d);
+    }""")
 
 
 def drive(ms):
@@ -136,7 +143,7 @@ def test_overview_lists_only_droids_and_students_with_builds(teach, ada, control
 def test_instructor_builds_of_submissions_can_be_deployed(hw_app, teach, ada, controller):
     from server.storage import read_json, write_json
     sid = ada.get("/api/me")["id"]
-    save(ada, STARTER.replace("// TODO: log \"Hello, world!\"", "robot.log(\"Hello, world!\");"))
+    save(ada, STARTER.replace('// TODO: println "Hello, world!"', 'println("Hello, world!");'))
     assert job(ada, "test")["status"] == "passed"
     ada.post("/api/me/projects/lesson0/submit")
     # forget the student's own build of that revision, as if only the instructor had built it

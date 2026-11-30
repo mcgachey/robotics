@@ -1,0 +1,10 @@
+Lesson 0: Hello, world
+=======================
+
+Concepts covered:
+- Program structure: a class that extends Program, with a run() method (no robot needed yet)
+- Where student code goes vs. what the harness/test provides
+- Calling a method on an object (println(...))
+- Simple output: using println(String) to produce a single line of text
+- Strings and string literals
+- Running the test to check your work

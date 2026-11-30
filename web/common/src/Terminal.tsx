@@ -10,7 +10,7 @@ interface Props {
   /** Called when a diagnostic is clicked, so the editor can jump to its line. */
   onGoto?: (d: Diagnostic) => void;
   height?: number | string;
-  /** Robot log (robot.log messages) on the left, build/test results on the right, instead of a raw-output toggle. */
+  /** Robot log (println messages) on the left, build/test results on the right, instead of a raw-output toggle. */
   split?: boolean;
 }
 
