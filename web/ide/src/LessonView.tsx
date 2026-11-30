@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Editor, { type OnMount } from '@monaco-editor/react';
 import { Badge, Button, Group, Loader, Stack, Text, useComputedColorScheme } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
-import { Terminal, errorMessage, get, post, put, useJobStream, type Diagnostic, type Job, type Project, type ProjectState } from '@robotics/common';
+import { Terminal, errorMessage, get, post, put, saveFile, useJobStream, type Diagnostic, type Job, type Project, type ProjectState } from '@robotics/common';
 import { monaco } from '@robotics/common/src/monacoSetup';
 import { ResizeHandle } from './ResizeHandle';
 
@@ -150,6 +150,11 @@ export function LessonView({ lessonId }: { lessonId: string }) {
     }
   };
 
+  // The editor's text, so the file is current even if auto-save hasn't run yet.
+  const download = () => {
+    if (project) saveFile(new Blob([textRef.current], { type: 'text/x-java-source' }), `${project.className}.java`);
+  };
+
   const goto = (d: Diagnostic) => {
     const ed = editorRef.current;
     if (!ed) return;
@@ -179,6 +184,7 @@ export function LessonView({ lessonId }: { lessonId: string }) {
             Submit
           </Button>
           <Button onClick={stop} disabled={!running} color="red" variant="outline" data-testid="stop">Stop</Button>
+          <Button onClick={download} variant="default" data-testid="download">Download</Button>
         </Group>
         <Group gap="xs">
           {submitted && <Badge color="green" variant="light">Submitted revision {submitted.revision}</Badge>}
