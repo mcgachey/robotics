@@ -53,10 +53,11 @@ def _find_libs(lib_dir: Path | None) -> tuple[Path, Path, Path, Path, Path]:
 
 
 def _web_dir(lib_dir: Path, name: str) -> Path | None:
-    for cand in (lib_dir / "web" / name / "index.html", lib_dir / "web" / name / "dist" / "index.html"):
-        if cand.exists():
-            return cand.parent
-    return None
+    """The built app: web/<name> when deployed, web/<name>/dist in a checkout (None if not built)."""
+    app = lib_dir / "web" / name
+    # A checkout's web/<name> has its own index.html, the unbuilt source page; package.json gives it away.
+    built = app / "dist" if (app / "package.json").exists() else app
+    return built if (built / "index.html").exists() else None
 
 
 def load_config(overrides: dict | None = None) -> Config:
