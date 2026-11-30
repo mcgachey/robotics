@@ -81,8 +81,9 @@ export function LessonsTab() {
         </Table.Tbody>
       </Table>
       <Group justify="flex-end" mt="md">
+        <Text size="sm" c="dimmed">A full server backup, including accounts. Keep it private.</Text>
         <Button data-testid="download-all" loading={downloading === ALL} disabled={downloading !== null}
-          onClick={() => download(ALL, '/api/instructor/download', 'all-lessons.zip')}>
+          onClick={() => download(ALL, '/api/instructor/download', 'robotics-backup.zip')}>
           Download all
         </Button>
       </Group>

@@ -13,7 +13,7 @@ from flask import (Flask, Response, abort, g, jsonify, make_response, redirect, 
 from .accounts import AccountError, Accounts
 from .builder import BuildService
 from .config import load_config
-from .export import export_zip
+from .export import backup_zip, lesson_zip
 from .hardware import Hardware, HardwareError
 from .jobs import JobBusy, JobManager, ServerBusy, load_job_dict
 from .lessons import Lessons
@@ -332,22 +332,21 @@ def create_app(overrides: dict | None = None) -> Flask:
             return err("No such lesson.", 404)
         return jsonify(next(m for m in lessons.list_with_state() if m["id"] == lid))
 
-    # --- instructor: downloads of student source ---------------------------------
-    def zip_response(name: str, lid: str | None = None):
-        return send_file(export_zip(accounts, lessons, projects, lid), mimetype="application/zip",
-                         as_attachment=True, download_name=f"{name}.zip")
+    # --- instructor: downloads (lesson source, full backup) ----------------------
+    def zip_response(name: str, f):
+        return send_file(f, mimetype="application/zip", as_attachment=True, download_name=f"{name}.zip")
 
     @app.get("/api/instructor/lessons/<lid>/download")
     @require("instructor")
     def download_lesson(lid):
         if not lessons.meta(lid):
             return err("No such lesson.", 404)
-        return zip_response(lid, lid)
+        return zip_response(lid, lesson_zip(accounts, projects, lid))
 
     @app.get("/api/instructor/download")
     @require("instructor")
     def download_all():
-        return zip_response("all-lessons")
+        return zip_response("robotics-backup", backup_zip(cfg, accounts, lessons, projects))
 
     # --- instructor: review, queue, verify --------------------------------------
     def job_summary(ref):

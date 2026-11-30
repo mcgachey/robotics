@@ -1,6 +1,8 @@
 import io
 import zipfile
 
+from server.app import create_app
+
 from server.tests.conftest import Api, GOOD, STARTER
 
 
@@ -18,7 +20,8 @@ def test_lesson_zip_has_revisions_and_current_by_username(app, instructor, ada):
     ada.put("/api/me/projects/lesson0/source", {"source": GOOD})  # saved, never built or submitted
     want = {"lesson0/ada/revisions/1/HelloWorld.java": STARTER, "lesson0/ada/current/HelloWorld.java": GOOD}
     assert files(instructor, "/api/instructor/lessons/lesson0/download") == want
-    assert files(instructor, "/api/instructor/download") == want
+    full = files(instructor, "/api/instructor/download")
+    assert {n[len("submissions/"):]: v for n, v in full.items() if n.startswith("submissions/")} == want
 
 
 def test_disabled_lessons_and_students_are_still_included(app, instructor, ada):
@@ -26,7 +29,8 @@ def test_disabled_lessons_and_students_are_still_included(app, instructor, ada):
     sid = ada.get("/api/me")["id"]
     instructor.patch(f"/api/instructor/students/{sid}", {"enabled": False})
     instructor.patch("/api/instructor/lessons/lesson0", {"enabled": False})
-    assert list(files(instructor, "/api/instructor/download")) == ["lesson0/ada/current/HelloWorld.java"]
+    names = [n for n in files(instructor, "/api/instructor/download") if n.startswith("submissions/")]
+    assert names == ["submissions/lesson0/ada/current/HelloWorld.java"]
 
 
 def test_empty_unknown_and_forbidden(app, instructor, ada):
@@ -35,3 +39,37 @@ def test_empty_unknown_and_forbidden(app, instructor, ada):
     for path in ("/api/instructor/download", "/api/instructor/lessons/lesson0/download"):
         ada.call("GET", path, status=403)
         Api(app).call("GET", path, status=401)
+
+
+def test_backup_restores_into_an_empty_server(app, env, instructor, ada, tmp_path):
+    cfg = app.robotics.cfg
+    sid = ada.get("/api/me")["id"]
+    ada.put("/api/me/projects/lesson0/source", {"source": GOOD})
+    app.robotics.projects.snapshot(sid, "lesson0")
+    # Stand-ins for a finished build and its submission (a real one needs a JDK).
+    (cfg.data_dir / "builds" / "1-abc").mkdir(parents=True)
+    (cfg.data_dir / "builds" / "1-abc" / "artifact.jar").write_bytes(b"jar")
+    (cfg.data_dir / "queue").mkdir()
+    (cfg.data_dir / "queue" / f"{sid}_lesson0.json").write_text(
+        f'{{"studentId": "{sid}", "lessonId": "lesson0", "submittedAt": "x"}}')
+    (cfg.data_dir / "cache").mkdir()
+    (cfg.data_dir / "cache" / "junk").write_text("junk")
+    (tmp_path / "secret").write_text("outside")
+    (cfg.data_dir / "builds" / "1-abc" / "link").symlink_to(tmp_path / "secret")
+    cfg.controller_data_dir.mkdir()
+    (cfg.controller_data_dir / "boards.json").write_text("{}")
+
+    r = instructor.call("GET", "/api/instructor/download", status=200)
+    with zipfile.ZipFile(io.BytesIO(r.data)) as z:
+        names = set(z.namelist())
+        z.extractall(tmp_path / "out")
+    assert {"README.txt", "restore/controller/boards.json", "restore/data/builds/1-abc/artifact.jar"} <= names
+    assert not any("cache" in n or ".secret_key" in n or n.endswith("link") for n in names)
+
+    new = create_app({**env, "ROBOTICS_DATA_DIR": str(tmp_path / "out" / "restore" / "data")})
+    Api(new).login("teach", "secret1")
+    again = Api(new)
+    again.login("ada", "pw1234")
+    assert again.get("/api/me/projects/lesson0")["source"] == GOOD  # lesson is still enabled
+    assert new.robotics.projects.revisions(sid, "lesson0") == [1]
+    assert [e["studentId"] for e in new.robotics.projects.queue()] == [sid]

@@ -251,7 +251,7 @@ All JSON. Student routes act on the session's student only.
 | GET | `/api/instructor/lessons` | instructor | list all defined lessons with their enabled state |
 | PATCH | `/api/instructor/lessons/{id}` | instructor | enable/disable (`{"enabled": true}`) |
 | GET | `/api/instructor/lessons/{id}/download` | instructor | zip of every student's source for one lesson |
-| GET | `/api/instructor/download` | instructor | the same for all lessons |
+| GET | `/api/instructor/download` | instructor | full server backup, including all lessons' source |
 | GET | `/api/instructor/students/{id}/projects/{lesson}` | instructor | review |
 | GET | `/api/instructor/queue` | instructor | list submissions |
 | POST | `/api/instructor/queue/{key}/build`, `/test` | instructor | verify a submission |

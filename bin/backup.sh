@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Download every student's source from the server as <directory>/YYYY-MM-DD_HH_MM.zip.
+# Download a full backup of the server as <directory>/YYYY-MM-DD_HH_MM.zip. Restore steps are in its README.txt.
+# The zip holds student work and password hashes: keep it private.
 # Usage: bin/backup.sh <directory>
 #   ROBOTICS_URL                  server address (default http://127.0.0.1:8080)
 #   ROBOTICS_INSTRUCTOR           instructor username (prompted if unset)
